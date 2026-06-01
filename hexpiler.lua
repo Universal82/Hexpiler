@@ -1,6 +1,6 @@
 local args = { ... };
 
-local hexcasting = {};
+local inspect = require("inspect");
 
 local function print_pattern(pat)
     print("<"..pat.startDir..", "..pat.angles..">");
@@ -19,91 +19,39 @@ local function pattern(start, angles)
     };
 end
 
-function hexcasting.new(stack)
-    local api = {
-        stack = stack or {},
-        vanilla = {}
-    };
+Hexcasting = {};
 
-    function api.vanilla:minds_reflection()
-        table.insert(
-            api.stack,
-            pattern("NE", "qaq")
-        );
-    end
+Hexcasting.vanilla = {
+    ---BASIC PATTERNS---
+    ["Mind's Reflection"] = {pattern = pattern("NE", "qaq"), inputs = {}, outputs = {"Entity"}},
+    ["Compass' Purification"] = {pattern = pattern("E", "aa"), inputs = {"Entity"}, outputs = {"Vector"}},
+    ["Compass' Purification II"] = {pattern = pattern("NE", "dd"), inputs = {"Entity"}, outputs = {"Vector"}},
+    ["Alidade's Purification"] = {pattern = pattern("E", "wa"), inputs = {"Entity"}, outputs = {"Vector"}},
+    ["Archer's Distillation"] = {pattern = pattern("E", "wqaawdd"), inputs = {"Vector", "Vector"}, outputs = {"Vector"}},
+    ["Architect's Distillation"] = {pattern = pattern("E", "weddwaa"), inputs = {"Vector", "Vector"}, outputs = {"Vector"}},
+    ["Scout's Distillation"] = {pattern = pattern("E", "weaqa"), inputs = {"Vector", "Vector"}, outputs = {"Entity"}},
+    ["Reveal"] = {pattern = pattern("NE", "de"), inputs = {"Any"}, outputs = {"Any"}},
+    ["Stadiometer's Purification"] = {pattern = pattern("NE", "awq"), inputs = {"Entity"}, outputs = {"Number"}},
+    ["Pace Purification"] = {pattern = pattern("E", "wq"), inputs = {"Entity"}, outputs = {"Vector"}},
 
-    function api.vanilla:compass_purification_I()
-        table.insert(
-            api.stack,
-            pattern("E", "aa")
-        );
-    end
+}
 
-    function api.vanilla:compass_purification_II()
-        table.insert(
-            api.stack,
-            pattern("NE", "dd")
-        );
-    end
-
-    function api.vanilla:alidades_purification()
-        table.insert(
-            api.stack,
-            pattern("E", "wa")
-        );
-    end
-
-    function api.vanilla:archers_distillation()
-        table.insert(
-            api.stack,
-            pattern("E", "wqaawdd")
-        );
-    end
-
-    function api.vanilla:architects_distillation()
-        table.insert(
-            api.stack,
-            pattern("E", "weddwaa")
-        );
-    end
-
-    function api.vanilla:scouts_distillation()
-        table.insert(
-            api.stack,
-            pattern("E", "weaqa")
-        );
-    end
-
-    function api.vanilla:reveal()
-        table.insert(
-            api.stack,
-            pattern("NE", "de")
-        );
-    end
-
-    function api.vanilla:stadiometers_purification()
-        table.insert(
-            api.stack,
-            pattern("NE", "awq")
-        );
-    end
-
-    function api.vanilla:pace_purification()
-        table.insert(
-            api.stack,
-            pattern("E", "wq")
-        );
-    end
-
-    return api;
+function Hexcasting.check_errors(table)
+    print("[WARNING] Example Warning! (Doesn't halt compilation)");
+    return true;
 end
 
+function Hexcasting.patternize(t)
+    Hexcasting.check_errors(t);
+    local stack = {};
+    for _,x in ipairs(t) do
+        table.insert(stack, Hexcasting.vanilla[x].pattern);
+    end
+    return stack;
+end
 
-local a = hexcasting.new();
-a.vanilla:minds_reflection();
-a.vanilla:compass_purification_I();
-a.vanilla:minds_reflection();
-a.vanilla:alidades_purification();
-a.vanilla:archers_distillation();
+local pattern_stack = {"Mind's Reflection", "Compass' Purification", "Mind's Reflection", "Alidade's Purification", "Archer's Distillation"};
 
-print_stack(a.stack)
+local iota = Hexcasting.patternize(pattern_stack);
+
+print(inspect(iota));
