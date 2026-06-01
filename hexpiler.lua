@@ -1,6 +1,23 @@
 local args = { ... };
 
-local hexcasting = {};
+-- Source - https://stackoverflow.com/a/27028488
+-- Posted by hookenz, modified by community. See post 'Timeline' for change history
+-- Retrieved 2026-06-01, License - CC BY-SA 4.0
+
+local function dump(o)
+   if type(o) == 'table' then
+      local s = '{\n'
+      for k,v in pairs(o) do
+         --if type(k) ~= 'number' then k = '"'..k..'"' end
+         s = s .. '['..k..'] = ' .. dump(v) .. ',\n'
+      end
+      return s .. '} '
+   else
+      return tostring(o)
+   end
+end
+
+
 
 local function print_pattern(pat)
     print("<"..pat.startDir..", "..pat.angles..">");
@@ -19,25 +36,30 @@ local function pattern(start, angles)
     };
 end
 
+local hexcasting = {
+    vanilla = {}
+};
+
+
+function hexcasting.vanilla.minds_reflection()
+    return {pattern("NE", "qaq")};
+end
+
+function hexcasting.vanilla.compass_purification_I(input)
+    table.insert(
+        input,
+        pattern("E", "aa")
+    );
+    return input;
+end
+
 function hexcasting.new(stack)
     local api = {
         stack = stack or {},
         vanilla = {}
     };
 
-    function api.vanilla:minds_reflection()
-        table.insert(
-            api.stack,
-            pattern("NE", "qaq")
-        );
-    end
 
-    function api.vanilla:compass_purification_I()
-        table.insert(
-            api.stack,
-            pattern("E", "aa")
-        );
-    end
 
     function api.vanilla:compass_purification_II()
         table.insert(
@@ -95,15 +117,18 @@ function hexcasting.new(stack)
         );
     end
 
+    function api.vanilla:thoths_gambit()
+        table.insert(
+            api.stack,
+            pattern("NE", "dadad")
+        );
+    end
+
     return api;
 end
 
+local a = hexcasting.vanilla.compass_purification_I(hexcasting.vanilla.minds_reflection());
 
-local a = hexcasting.new();
-a.vanilla:minds_reflection();
-a.vanilla:compass_purification_I();
-a.vanilla:minds_reflection();
-a.vanilla:alidades_purification();
-a.vanilla:archers_distillation();
+--print(dump(a));
 
-print_stack(a.stack)
+print_stack(a);
